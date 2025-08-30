@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { Response } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { QueryLeadsDto } from './dto/query-leads.dto';
 import { LeadService } from './lead.service';
@@ -14,11 +15,13 @@ export class LeadController {
   }
 
   @Get()
+  @UseGuards(JwtAuthGuard)
   findAll(@Query() query: QueryLeadsDto) {
     return this.leadService.findAll(query);
   }
 
   @Get('export/csv')
+  @UseGuards(JwtAuthGuard)
   async exportCsv(
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,

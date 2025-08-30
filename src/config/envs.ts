@@ -9,6 +9,10 @@ interface EnvVars {
   AWS_SES_SMTP_USERNAME: string;
   AWS_SES_SMTP_PASSWORD: string;
   EMAIL_FROM: string;
+
+  AUTH_PASSWORD: string;
+  JWT_SECRET: string;
+  REFRESH_TOKEN_SECRET: string;
 }
 
 const envsSchema = joi
@@ -35,6 +39,18 @@ const envsSchema = joi
       .email()
       .required()
       .description('Email address used for sending emails'),
+    AUTH_PASSWORD: joi
+      .string()
+      .required()
+      .description('Password for authentication'),
+    JWT_SECRET: joi
+      .string()
+      .required()
+      .description('JWT secret key for token signing'),
+    REFRESH_TOKEN_SECRET: joi
+      .string()
+      .required()
+      .description('Refresh token secret key for token signing'),
   })
 
   .unknown(true);
