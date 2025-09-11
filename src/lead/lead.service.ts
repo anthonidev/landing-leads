@@ -85,7 +85,7 @@ export class LeadService {
     };
   }
 
-  async findForCsvExport(startDate?: string, endDate?: string) {
+  async findForExport(startDate?: string, endDate?: string) {
     const where: any = {};
 
     if (startDate || endDate) {

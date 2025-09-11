@@ -8,6 +8,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { Response } from 'express';
+import * as ExcelJS from 'exceljs';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { QueryLeadsDto } from './dto/query-leads.dto';
@@ -28,31 +29,75 @@ export class LeadController {
     return this.leadService.findAll(query);
   }
 
-  @Get('export/csv')
+  @Get('export/excel')
   @UseGuards(JwtAuthGuard)
-  async exportCsv(
+  async exportExcel(
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
     @Res() res: Response,
   ) {
-    const leads = await this.leadService.findForCsvExport(startDate, endDate);
+    const leads = await this.leadService.findForExport(startDate, endDate);
 
-    const csvHeader =
-      'ID,First Name,Last Name,Email,Phone,Message,Project,Created At\n';
-    const csvRows = leads
-      .map((lead) => {
-        const safeMessage = (lead.message ?? '').replace(/"/g, '""');
-        return `${lead.id},"${lead.firstName}","${lead.lastName}","${lead.email}","${lead.phone}","${safeMessage}","${lead.project}","${lead.createdAt.toISOString()}"`;
-      })
-      .join('\n');
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Leads');
 
-    const csv = csvHeader + csvRows;
+    // Define columns
+    worksheet.columns = [
+      { header: 'ID', key: 'id', width: 10 },
+      { header: 'First Name', key: 'firstName', width: 15 },
+      { header: 'Last Name', key: 'lastName', width: 15 },
+      { header: 'Email', key: 'email', width: 25 },
+      { header: 'Phone', key: 'phone', width: 15 },
+      { header: 'Message', key: 'message', width: 40 },
+      { header: 'Project', key: 'project', width: 15 },
+      { header: 'Created At', key: 'createdAt', width: 20 },
+    ];
 
-    res.header('Content-Type', 'text/csv');
-    res.header(
-      'Content-Disposition',
-      `attachment; filename="leads-${new Date().toISOString().split('T')[0]}.csv"`,
+    // Style header row
+    worksheet.getRow(1).font = { bold: true };
+    worksheet.getRow(1).fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FFE0E0E0' },
+    };
+
+    // Add data rows
+    leads.forEach((lead) => {
+      worksheet.addRow({
+        id: lead.id,
+        firstName: lead.firstName,
+        lastName: lead.lastName,
+        email: lead.email,
+        phone: lead.phone,
+        message: lead.message || '',
+        project: lead.project,
+        createdAt: lead.createdAt.toISOString().split('T')[0],
+      });
+    });
+
+    // Auto-fit columns
+    worksheet.columns.forEach((column) => {
+      if (column.key !== 'message') {
+        let maxLength = 0;
+        column.eachCell({ includeEmpty: true }, (cell) => {
+          const columnLength = cell.value ? String(cell.value).length : 10;
+          if (columnLength > maxLength) {
+            maxLength = columnLength;
+          }
+        });
+        column.width = maxLength < 10 ? 10 : maxLength + 2;
+      }
+    });
+
+    const fileName = `leads-${new Date().toISOString().split('T')[0]}.xlsx`;
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     );
-    res.send(csv);
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+
+    await workbook.xlsx.write(res);
+    res.end();
   }
 }

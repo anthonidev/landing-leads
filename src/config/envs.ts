@@ -6,13 +6,15 @@ interface EnvVars {
   NODE_ENV: 'development' | 'production' | 'test';
   DATABASE_URL: string;
 
-  AWS_SES_SMTP_USERNAME: string;
-  AWS_SES_SMTP_PASSWORD: string;
   EMAIL_FROM: string;
 
   AUTH_PASSWORD: string;
   JWT_SECRET: string;
   REFRESH_TOKEN_SECRET: string;
+
+  AWS_REGION: string;
+  AWS_ACCESS_KEY_ID: string;
+  AWS_SECRET_ACCESS_KEY: string;
 }
 
 const envsSchema = joi
@@ -26,14 +28,6 @@ const envsSchema = joi
       .string()
       .required()
       .description('PostgreSQL database connection URL'),
-    AWS_SES_SMTP_USERNAME: joi
-      .string()
-      .required()
-      .description('AWS SES SMTP username'),
-    AWS_SES_SMTP_PASSWORD: joi
-      .string()
-      .required()
-      .description('AWS SES SMTP password'),
     EMAIL_FROM: joi
       .string()
       .email()
@@ -51,6 +45,12 @@ const envsSchema = joi
       .string()
       .required()
       .description('Refresh token secret key for token signing'),
+    AWS_REGION: joi.string().required().description('AWS region for services'),
+    AWS_ACCESS_KEY_ID: joi.string().required().description('AWS access key ID'),
+    AWS_SECRET_ACCESS_KEY: joi
+      .string()
+      .required()
+      .description('AWS secret access key'),
   })
 
   .unknown(true);
