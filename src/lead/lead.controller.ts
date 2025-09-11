@@ -7,8 +7,8 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { Response } from 'express';
 import * as ExcelJS from 'exceljs';
+import { Response } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { QueryLeadsDto } from './dto/query-leads.dto';
@@ -77,9 +77,9 @@ export class LeadController {
 
     // Auto-fit columns
     worksheet.columns.forEach((column) => {
-      if (column.key !== 'message') {
+      if (column && column.key !== 'message') {
         let maxLength = 0;
-        column.eachCell({ includeEmpty: true }, (cell) => {
+        column.eachCell?.({ includeEmpty: true }, (cell) => {
           const columnLength = cell.value ? String(cell.value).length : 10;
           if (columnLength > maxLength) {
             maxLength = columnLength;
