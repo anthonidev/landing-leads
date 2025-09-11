@@ -36,7 +36,7 @@ export class LeadService {
       });
 
       await this.emailService.sendEmail({
-        to: 'desarrollohuertas@inmobiliariahuertas.com',
+        to: 'pamela.ramos@inmobiliariahuetas.com ',
         subject: `🏡 Nuevo Lead Registrado - ${newLead.project}`,
         html: htmlTemplate,
       });
