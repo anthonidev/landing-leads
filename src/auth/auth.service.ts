@@ -12,12 +12,12 @@ export class AuthService {
 
   generateTokens() {
     const payload = { authorized: true };
-    
+
     const accessToken = this.jwtService.sign(payload, {
       secret: envs.JWT_SECRET,
       expiresIn: '15m',
     });
-    
+
     const refreshToken = this.jwtService.sign(payload, {
       secret: envs.REFRESH_TOKEN_SECRET,
       expiresIn: '7d',
@@ -49,7 +49,7 @@ export class AuthService {
     if (!this.validateRefreshToken(refreshToken)) {
       throw new UnauthorizedException('Invalid refresh token');
     }
-    
+
     return this.generateTokens();
   }
 }
